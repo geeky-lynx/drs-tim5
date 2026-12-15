@@ -15,6 +15,7 @@ def load_config(overrides: dict | None = None) -> dict:
         "LOGIN_MAX_ATTEMPTS": int(os.getenv("LOGIN_MAX_ATTEMPTS", "3")),
         "LOGIN_BLOCK_SECONDS": int(os.getenv("LOGIN_BLOCK_SECONDS", "900")),
         "MAX_CONTENT_LENGTH": 10 * 1024 * 1024,
+        "FLASK_DEBUG": bool(os.getenv("FLASK_DEBUG", "False"))
     }
     config.update(overrides or {})
 
