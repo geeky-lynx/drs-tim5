@@ -2,7 +2,7 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.errors import ApiError
 from backend.extensions import db
-from backend.models import User
+from backend.models import User, AuthorRequest, Role
 from backend.users.validation import validate_profile_update
 
 def update_profile(user, data):
@@ -47,6 +47,27 @@ def update_profile(user, data):
     except IntegrityError:
         db.session.rollback()
         raise ApiError(409, "data_conflict", "Changes could not be saved.")
+
+def submit_author_request(user):
+    if user.role != Role.HIKER.value:
+        raise ApiError(403, "forbidden", "Unauthorized action!")
+
+    author_request = AuthorRequest.query.filter_by(user_id = user.id).first()
+    if author_request and author_request.status == "pending":
+        raise ApiError(409, "request_pending", "Request is waiting on approval!")
+
+    if author_request is None:
+        author_request = AuthorRequest(user_id = user.id)
+        db.session.add(author_request)
+    else:
+        author_request.status = "pending"
+        author_request.rejection_reason = None
+
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise ApiError(409, "request_conflict", "Request not saved.")
 
     #returning the changed user 
     return user

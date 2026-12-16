@@ -3,6 +3,8 @@ from flask import Blueprint, g, request
 from backend.auth.decorators import login_required
 from backend.users.service import update_profile
 
+from backend.users.service import submit_author_request
+
 #blueprint groups all API routes related to users
 users_bp = Blueprint("users", __name__)
 
@@ -21,3 +23,11 @@ def update_me():
 
     #to_dict() makes the user into readable data for frontend
     return {"user": user.to_dict()}, 200
+
+@users_bp.post("/me/author-request")
+@login_required
+def request_author_role():
+    user = g.current_user
+
+    author_request = submit_author_request(user)
+    return{"id": author_request.id, "status": author_request.status}, 200
