@@ -1,0 +1,23 @@
+from flask import Blueprint, g, request
+
+from backend.auth.decorators import login_required
+from backend.users.service import update_profile
+
+#blueprint groups all API routes related to users
+users_bp = Blueprint("users", __name__)
+
+#using PATCH for changing data within a profile
+@users_bp.patch("/me")
+@login_required
+def update_me():
+    #login_required checks JWT and sets g.current_user so we know whose account is set for changes
+    user = g.current_user
+
+    #data frontend sends in JSON format
+    data = request.get_json(silent = True)
+
+    #services check data and keeps the changes in the database
+    user = update_profile(user, data)
+
+    #to_dict() makes the user into readable data for frontend
+    return {"user": user.to_dict()}, 200
