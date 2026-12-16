@@ -1,7 +1,7 @@
 from flask import Blueprint, g, request
 
 from backend.auth.decorators import login_required, role_required
-from backend.users.service import update_profile, review_author_request
+from backend.users.service import update_profile, review_author_request, delete_user, get_all_users
 
 from backend.users.service import submit_author_request, get_author_requests
 
@@ -47,3 +47,15 @@ def review_request(request_id):
     data = request.get_json(silent = True)
     author_request = review_author_request(request_id, data)
     return{"id": author_request.id, "status": author_request.status, "rejection_reason": author_request.rejection_reason,}, 200
+
+@admin_bp.delete("/users/<int:user_id>")
+@role_required(Role.ADMIN)
+def remove_user(user_id):
+    delete_user(user_id, g.current_user.id)
+    return "", 204
+
+@admin_bp.get("/users")
+@role_required(Role.ADMIN)
+def list_users():
+    users = get_all_users()
+    return{"users": users}, 200

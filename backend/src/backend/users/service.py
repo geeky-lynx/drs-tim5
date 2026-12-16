@@ -128,3 +128,35 @@ def review_author_request(request_id, data):
 
     db.session.commit()
     return author_request
+
+def delete_user(user_id, admin_id):
+    if user_id == admin_id:
+        raise ApiError(403, "forbidden", "Ne mozes obrisati svoj nalog.")
+
+    user = User.query.filter_by(id = user_id).first()
+
+    if user is None:
+        raise ApiError(404, "user_not_found", "Korisnik ne postoji!")
+
+    author_request = AuthorRequest.query.filter_by(user_id = user_id).first()
+
+    try:
+        if author_request is not None:
+            db.session.delete(author_request)
+            db.session.flush()
+
+        db.session.delete(user)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise ApiError(409, "user_in_use", "Korisnik ima povezane podatke.")
+
+
+def get_all_users():
+    users = User.query.all()
+    result = []
+
+    for user in users:
+        result.append({"id": user.id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "role": user.role,})
+
+    return result
