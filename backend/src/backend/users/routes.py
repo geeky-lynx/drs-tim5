@@ -1,9 +1,11 @@
 from flask import Blueprint, g, request
 
-from backend.auth.decorators import login_required
-from backend.users.service import update_profile
+from backend.auth.decorators import login_required, role_required
+from backend.users.service import update_profile, review_author_request
 
-from backend.users.service import submit_author_request
+from backend.users.service import submit_author_request, get_author_requests
+
+from backend.models import Role
 
 #blueprint groups all API routes related to users
 users_bp = Blueprint("users", __name__)
@@ -31,3 +33,17 @@ def request_author_role():
 
     author_request = submit_author_request(user)
     return{"id": author_request.id, "status": author_request.status}, 200
+
+admin_bp = Blueprint("admin", __name__)
+@admin_bp.get("/author-requests")
+@role_required(Role.ADMIN)
+def list_author_requests():
+    requests = get_author_requests()
+    return {"requests": requests}, 200
+
+@admin_bp.patch("/author-requests/<int:request_id>")
+@role_required(Role.ADMIN)
+def review_request(request_id):
+    data = request.get_json(silent = True)
+    author_request = review_author_request(request_id, data)
+    return{"id": author_request.id, "status": author_request.status, "rejection_reason": author_request.rejection_reason,}, 200

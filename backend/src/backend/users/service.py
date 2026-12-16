@@ -14,7 +14,7 @@ def update_profile(user, data):
         existing = User.query.filter_by(email=changes["email"]).first()
 
         if existing and existing.id != user.id:
-            raise ApiError(409, "email_taken", "Email address already taken!")
+            raise ApiError(409, "email_taken", "Email adresa vec u upotrebi!")
 
     #going through fields that need changing
     if "first_name" in changes:
@@ -33,7 +33,7 @@ def update_profile(user, data):
         user.gender = changes["gender"]
 
     if "country" in changes:
-        user.country = changes["gender"]
+        user.country = changes["country"]
 
     if "street" in changes:
         user.street = changes["street"]
@@ -46,15 +46,17 @@ def update_profile(user, data):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        raise ApiError(409, "data_conflict", "Changes could not be saved.")
+        raise ApiError(409, "data_conflict", "Promene nisu sacuvane.")
+
+    return user
 
 def submit_author_request(user):
     if user.role != Role.HIKER.value:
-        raise ApiError(403, "forbidden", "Unauthorized action!")
+        raise ApiError(403, "forbidden", "Nedozvoljena radnja!")
 
     author_request = AuthorRequest.query.filter_by(user_id = user.id).first()
     if author_request and author_request.status == "pending":
-        raise ApiError(409, "request_pending", "Request is waiting on approval!")
+        raise ApiError(409, "request_pending", "Zahtev ceka na odobrenje!")
 
     if author_request is None:
         author_request = AuthorRequest(user_id = user.id)
@@ -67,7 +69,62 @@ def submit_author_request(user):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        raise ApiError(409, "request_conflict", "Request not saved.")
+        raise ApiError(409, "request_conflict", "Zahtev nije sacuvan.")
 
-    #returning the changed user 
-    return user
+    return author_request
+
+def get_author_requests():
+    requests = AuthorRequest.query.all()
+    result = []
+
+    for author_request in requests:
+        user = User.query.filter_by(id = author_request.user_id).first()
+
+        if user is None:
+            continue
+
+        result.append({"id": author_request.id, "user_id": author_request.user_id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "status": author_request.status, "rejection_reason": author_request.rejection_reason,})
+    
+    return result
+
+def review_author_request(request_id, data):
+    if not isinstance(data, dict):
+        raise ApiError(400, "invalid_json", "Posalji podatke.")
+
+    decision = data.get("decision")
+
+    if decision not in["approve", "reject"]:
+        raise ApiError(422, "invalid_decision", "Neispravna odluka.")
+
+    author_request = AuthorRequest.query.filter_by(id = request_id).first()
+
+    if author_request is None:
+        raise ApiError(404, "request_not_found", "Zahtev ne postoji")
+
+    if author_request.status != "pending":
+        raise ApiError(409, "already_reviewed", "Zahtev je vec obradjen!")
+
+    user = User.query.filter_by(id = author_request.user_id).first()
+
+    if user is None:
+        raise ApiError(404, "user_not_found", "Korisnik ne postoji!")
+
+    if decision == "approve":
+        user.role = Role.AUTHOR.value
+        author_request.status = "approved"
+        author_request.rejection_reason = None
+
+    if decision == "reject":
+        reason = data.get("reason")
+
+        if not isinstance(reason, str) or not reason.strip():
+            raise ApiError(422, "missing_reason", "Razlog je obavezan.")
+
+        if len(reason.strip()) > 500:
+            raise ApiError(422, "invalid_reason", "Razlog moze imati do 500 karaktera.")
+
+        author_request.status = "rejected"
+        author_request.rejection_reason = reason.strip()
+
+    db.session.commit()
+    return author_request
