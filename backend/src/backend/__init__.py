@@ -18,6 +18,12 @@ def create_app(overrides: dict | None = None) -> Flask:
     from backend.auth.routes import auth_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
+
+    from backend.users.routes import users_bp, admin_bp
+    #connecitng API routes with FLASK - /api/users
+    app.register_blueprint(users_bp, url_prefix="/api/users")
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
+    
     return app
 
 

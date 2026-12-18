@@ -1,0 +1,162 @@
+from sqlalchemy.exc import IntegrityError
+
+from backend.errors import ApiError
+from backend.extensions import db
+from backend.models import User, AuthorRequest, Role
+from backend.users.validation import validate_profile_update
+
+def update_profile(user, data):
+    #checking sent data before writing them into the database
+    changes = validate_profile_update(data)
+
+    #if the user is changing their email, checking if it's already in use
+    if "email" in changes:
+        existing = User.query.filter_by(email=changes["email"]).first()
+
+        if existing and existing.id != user.id:
+            raise ApiError(409, "email_taken", "Email adresa vec u upotrebi!")
+
+    #going through fields that need changing
+    if "first_name" in changes:
+        user.first_name = changes["first_name"]
+
+    if "last_name" in changes:
+        user.last_name = changes["last_name"]
+
+    if "email" in changes:
+        user.email = changes["email"]
+
+    if "birth_date" in changes:
+        user.birth_date = changes["birth_date"]
+
+    if "gender" in changes:
+        user.gender = changes["gender"]
+
+    if "country" in changes:
+        user.country = changes["country"]
+
+    if "street" in changes:
+        user.street = changes["street"]
+
+    if "street_number" in changes:
+        user.street_number = changes["street_number"]
+
+    try:
+        #saving changes in the database
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise ApiError(409, "data_conflict", "Promene nisu sacuvane.")
+
+    return user
+
+def submit_author_request(user):
+    if user.role != Role.HIKER.value:
+        raise ApiError(403, "forbidden", "Nedozvoljena radnja!")
+
+    author_request = AuthorRequest.query.filter_by(user_id = user.id).first()
+    if author_request and author_request.status == "pending":
+        raise ApiError(409, "request_pending", "Zahtev ceka na odobrenje!")
+
+    if author_request is None:
+        author_request = AuthorRequest(user_id = user.id)
+        db.session.add(author_request)
+    else:
+        author_request.status = "pending"
+        author_request.rejection_reason = None
+
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise ApiError(409, "request_conflict", "Zahtev nije sacuvan.")
+
+    return author_request
+
+def get_author_requests():
+    requests = AuthorRequest.query.all()
+    result = []
+
+    for author_request in requests:
+        user = User.query.filter_by(id = author_request.user_id).first()
+
+        if user is None:
+            continue
+
+        result.append({"id": author_request.id, "user_id": author_request.user_id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "status": author_request.status, "rejection_reason": author_request.rejection_reason,})
+    
+    return result
+
+def review_author_request(request_id, data):
+    if not isinstance(data, dict):
+        raise ApiError(400, "invalid_json", "Posalji podatke.")
+
+    decision = data.get("decision")
+
+    if decision not in["approve", "reject"]:
+        raise ApiError(422, "invalid_decision", "Neispravna odluka.")
+
+    author_request = AuthorRequest.query.filter_by(id = request_id).first()
+
+    if author_request is None:
+        raise ApiError(404, "request_not_found", "Zahtev ne postoji")
+
+    if author_request.status != "pending":
+        raise ApiError(409, "already_reviewed", "Zahtev je vec obradjen!")
+
+    user = User.query.filter_by(id = author_request.user_id).first()
+
+    if user is None:
+        raise ApiError(404, "user_not_found", "Korisnik ne postoji!")
+
+    if decision == "approve":
+        user.role = Role.AUTHOR.value
+        author_request.status = "approved"
+        author_request.rejection_reason = None
+
+    if decision == "reject":
+        reason = data.get("reason")
+
+        if not isinstance(reason, str) or not reason.strip():
+            raise ApiError(422, "missing_reason", "Razlog je obavezan.")
+
+        if len(reason.strip()) > 500:
+            raise ApiError(422, "invalid_reason", "Razlog moze imati do 500 karaktera.")
+
+        author_request.status = "rejected"
+        author_request.rejection_reason = reason.strip()
+
+    db.session.commit()
+    return author_request
+
+def delete_user(user_id, admin_id):
+    if user_id == admin_id:
+        raise ApiError(403, "forbidden", "Ne mozes obrisati svoj nalog.")
+
+    user = User.query.filter_by(id = user_id).first()
+
+    if user is None:
+        raise ApiError(404, "user_not_found", "Korisnik ne postoji!")
+
+    author_request = AuthorRequest.query.filter_by(user_id = user_id).first()
+
+    try:
+        if author_request is not None:
+            db.session.delete(author_request)
+            db.session.flush()
+
+        db.session.delete(user)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise ApiError(409, "user_in_use", "Korisnik ima povezane podatke.")
+
+
+def get_all_users():
+    users = User.query.all()
+    result = []
+
+    for user in users:
+        result.append({"id": user.id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "role": user.role,})
+
+    return result
