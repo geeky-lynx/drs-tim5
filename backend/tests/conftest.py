@@ -6,7 +6,7 @@ import pytest
 from backend import create_app
 from backend.extensions import db, redis_client
 
-ADMIN_URL = os.getenv("TEST_ADMIN_URL", "postgresql://drs:drs@localhost:5432/postgres")
+ADMIN_URL = os.getenv("TEST_ADMIN_URL", "postgresql://drs:drs@127.0.0.1:5432/postgres")
 TEST_DB = "drs_test"
 
 
@@ -21,7 +21,7 @@ def app():
         {
             "TESTING": True,
             "SQLALCHEMY_DATABASE_URI": f"{base}/{TEST_DB}",
-            "REDIS_URL": os.getenv("TEST_REDIS_URL", "redis://localhost:6379/15"),
+            "REDIS_URL": os.getenv("TEST_REDIS_URL", "redis://127.0.0.1:6379/15"),
             "JWT_SECRET": "samo-za-testove-" * 4,
             "JWT_TTL_SECONDS": 3600,
             "LOGIN_MAX_ATTEMPTS": 3,
