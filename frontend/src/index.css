@@ -1,0 +1,182 @@
+:root {
+  --bg: #f4f6f3;
+  --surface: #ffffff;
+  --text: #1d2b22;
+  --muted: #5b6b60;
+  --border: #d5ddd6;
+  --accent: #2f6b4a;
+  --accent-dark: #24543a;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --notice-bg: #eef4ff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.who {
+  color: var(--muted);
+}
+
+main {
+  padding: 2rem 1rem;
+}
+
+.card {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.card.narrow {
+  max-width: 26rem;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+.grid.street {
+  grid-template-columns: 3fr 1fr;
+}
+
+@media (max-width: 32rem) {
+  .grid,
+  .grid.street {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+button {
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secondary {
+  color: var(--accent);
+  background: transparent;
+}
+
+button.secondary:hover:not(:disabled) {
+  color: #fff;
+}
+
+.alert {
+  padding: 0.6rem 0.8rem;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 6px;
+}
+
+.notice {
+  padding: 0.6rem 0.8rem;
+  background: var(--notice-bg);
+  border-radius: 6px;
+}
+
+.muted,
+.status {
+  color: var(--muted);
+}
+
+.status {
+  text-align: center;
+}

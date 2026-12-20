@@ -1,0 +1,24 @@
+import { Route, Routes } from 'react-router'
+import { GuestOnly, RequireAuth } from './auth/RequireAuth'
+import { Layout } from './components/Layout'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { RegisterPage } from './pages/RegisterPage'
+
+export function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route element={<GuestOnly />}>
+          <Route path="/prijava" element={<LoginPage />} />
+          <Route path="/registracija" element={<RegisterPage />} />
+        </Route>
+        <Route element={<RequireAuth />}>
+          <Route path="/" element={<HomePage />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}

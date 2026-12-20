@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { Link, Outlet, useNavigate } from 'react-router'
+import { useAuth } from '../auth/context'
+
+export function Layout() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const [leaving, setLeaving] = useState(false)
+
+  async function handleLogout() {
+    setLeaving(true)
+    await logout()
+    setLeaving(false)
+    navigate('/prijava', { replace: true })
+  }
+
+  return (
+    <>
+      <header className="topbar">
+        <Link to="/" className="brand">
+          Planinarske staze
+        </Link>
+        <nav>
+          {user ? (
+            <>
+              <span className="who">
+                {user.first_name} {user.last_name}
+              </span>
+              <button type="button" className="secondary" onClick={handleLogout} disabled={leaving}>
+                Odjavi se
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/prijava">Prijava</Link>
+              <Link to="/registracija">Registracija</Link>
+            </>
+          )}
+        </nav>
+      </header>
+      <main>
+        <Outlet />
+      </main>
+    </>
+  )
+}
