@@ -1,6 +1,6 @@
 from backend.errors import ApiError
 from backend.extensions import db
-from backend.hiking.validation import validate_creation_data_or_throw, validate_update_data_or_throw
+from backend.hiking.validation import validate_creation_data_or_throw, validate_rating_creation_data_or_throw, validate_rating_update_data_or_throw, validate_update_data_or_throw
 from backend.models import User, HikingRoute
 from backend.models.hiking_rating import HikingRating
 from sqlalchemy.exc import IntegrityError
@@ -126,3 +126,64 @@ def get_ratings_for_route_by_id(hiking_id: int):
     if ratings is None:
         raise ApiError(404, "not_found", "Ocene za planinsku rutu ne postoje")
     return [rating.to_dto() for rating in ratings]
+
+
+
+def add_rating(user: User, data: dict):
+    validate_rating_creation_data_or_throw(user, data)
+    rating = HikingRating(
+        user_id = int(data["author_id"]),
+        hiking_id = int(data["hiking_id"]),
+        stars = int(data["stars"])
+    )
+
+    try:
+        db.session.add(rating)
+        db.session.commit()
+    except IntegrityError as error:
+        print(error)
+        db.session.rollback()
+        raise ApiError(409, "request_conflict", "Zahtev za dodavanje nije sacuvan")
+
+
+
+def update_rating(user: User, data: dict):
+    validate_rating_update_data_or_throw(user, data)
+    
+    id = int(data["id"])
+    _hiking = HikingRoute.query.filter_by(id = id).first()
+    if _hiking is None:
+        raise ApiError(404, "not_found", "Planinska ruta ne postoji")
+    hiking: HikingRoute = _hiking
+        
+    if user.id != int(data["author_id"]):
+        raise ApiError(403, "unauthorized", "Niste autor ove rute")
+        
+    if "stars" in data:
+        hiking.mountain = data["stars"],
+    
+
+    try:
+        db.session.commit()
+    except IntegrityError as error:
+        print(error)
+        db.session.rollback()
+        raise ApiError(409, "request_conflict", "Zahtev za azuriranje nije sacuvan")
+
+
+
+def delete_rating_by_id(user: User, id: int):
+    rating = HikingRating.query.filter_by(id = id).first()
+    if rating is None:
+        raise ApiError(404, "not_found", "Ocena za planinsku rutu ne postoji")
+
+    if user.id != rating.user_id:
+        raise ApiError(403, "unauthorized", "Nije vasa ocena")
+        
+    try:
+        db.session.delete(rating)
+        db.session.commit()
+    except IntegrityError as error:
+        print(error)
+        db.session.rollback()
+        raise ApiError(409, "request_conflict", "Zahtev za brisanje nije prosao")
