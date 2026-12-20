@@ -3,6 +3,7 @@ from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from redis import Redis
 
+from flask_socketio import SocketIO
 
 class RedisExtension:
     def init_app(self, app: Flask) -> None:
@@ -21,3 +22,6 @@ class RedisExtension:
 db = SQLAlchemy()
 migrate = Migrate()
 redis_client = RedisExtension()
+
+#SocketIO handles real-time connections
+socketio = SocketIO(async_mode = "threading")

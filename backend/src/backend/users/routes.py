@@ -15,6 +15,8 @@ from backend.extensions import db
 from backend.models import User
 from backend.errors import ApiError
 
+from backend.extensions import socketio 
+
 #blueprint groups all API routes related to users
 users_bp = Blueprint("users", __name__)
 
@@ -40,6 +42,7 @@ def request_author_role():
     user = g.current_user
 
     author_request = submit_author_request(user)
+    socketio.emit("author_request_created", {"id": author_request.id, "user_id": user.id}, to="admins")
     return{"id": author_request.id, "status": author_request.status}, 200
 
 admin_bp = Blueprint("admin", __name__)
