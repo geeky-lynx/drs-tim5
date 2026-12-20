@@ -4,6 +4,7 @@ from backend.errors import ApiError
 from backend.extensions import db
 from backend.models import User, AuthorRequest, Role
 from backend.users.validation import validate_profile_update
+from backend.realtime import notify_admins, notify_user
 
 def update_profile(user, data):
     #checking sent data before writing them into the database
@@ -71,6 +72,9 @@ def submit_author_request(user):
         db.session.rollback()
         raise ApiError(409, "request_conflict", "Zahtev nije sacuvan.")
 
+    #live event so admins see the new request without refreshing (WebSocket)
+    notify_admins("author_request_created", {"id": author_request.id, "user_id": user.id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "status": author_request.status, "rejection_reason": None,})
+
     return author_request
 
 def get_author_requests():
@@ -127,6 +131,15 @@ def review_author_request(request_id, data):
         author_request.rejection_reason = reason.strip()
 
     db.session.commit()
+
+    #live notification for the user who sent the request (WebSocket)
+    if author_request.status == "approved":
+        message = "Vas zahtev za ulogu autora je odobren."
+    else:
+        message = f"Vas zahtev za ulogu autora je odbijen. Razlog: {author_request.rejection_reason}"
+    notify_user(user.id, "author_request_reviewed", message, {"id": author_request.id, "status": author_request.status, "role": user.role, "rejection_reason": author_request.rejection_reason,})
+    notify_admins("author_request_reviewed", {"id": author_request.id, "status": author_request.status})
+
     return author_request
 
 def delete_user(user_id, admin_id):

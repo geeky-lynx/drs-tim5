@@ -1,8 +1,10 @@
 from flask import Flask
+from flask_cors import CORS
 
 from backend.config import load_config
 from backend.errors import register_error_handlers
 from backend.extensions import db, migrate, redis_client
+from backend.realtime import init_realtime, socketio
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -14,18 +16,33 @@ def create_app(overrides: dict | None = None) -> Flask:
     redis_client.init_app(app)
     register_error_handlers(app)
 
+    # Dozvoljavamo pozive samo sa adrese klijenta (CORS_ORIGINS u .env)
+    CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
+    init_realtime(app)
+
     from backend import models  # noqa: F401
+
+    # Svaki deo aplikacije ima svoj blueprint; svi su pod /api
     from backend.auth.routes import auth_bp
+    from backend.health import health_bp
+    from backend.users.routes import admin_bp, users_bp
 
+    app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
-
-    from backend.users.routes import users_bp, admin_bp
-    #connecitng API routes with FLASK - /api/users
     app.register_blueprint(users_bp, url_prefix="/api/users")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
-    
+    # Osoba 3: ovde dodati trails_bp sa url_prefix="/api/trails"
+
     return app
 
 
 def main() -> None:
-    create_app().run(port=5000)
+    """Lokalno pokretanje (uv run backend). U Docker-u se koristi gunicorn."""
+    app = create_app()
+    socketio.run(
+        app,
+        host=app.config["HOST"],
+        port=app.config["PORT"],
+        debug=app.config["DEBUG"],
+        allow_unsafe_werkzeug=True,
+    )
