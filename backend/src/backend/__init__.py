@@ -5,6 +5,7 @@ from backend.config import load_config
 from backend.errors import register_error_handlers
 from backend.extensions import db, migrate, redis_client
 from backend.realtime import init_realtime, socketio
+from backend.hiking.routes import hiking_bp
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -32,7 +33,8 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.register_blueprint(users_bp, url_prefix="/api/users")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
     # Osoba 3: ovde dodati trails_bp sa url_prefix="/api/trails"
-
+    app.register_blueprint(hiking_bp, url_prefix="/api/hiking")
+    
     return app
 
 
