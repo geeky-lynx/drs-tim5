@@ -26,6 +26,14 @@ def handle_connect(auth):
     if user is None:
         return False
 
+    join_room(f"token:{data['jti']}")
+
     if user.role == Role.ADMIN.value:
         join_room("admins")
 
+def disconnect_token(jti):
+    room = f"token:{jti}"
+    connections = list(socketio.server.manager.get_participants("/", room))
+
+    for sid, _ in connections:
+        socketio.server.disconnect(sid, namespace = "/")
