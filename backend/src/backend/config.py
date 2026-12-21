@@ -16,6 +16,9 @@ def _list(name: str, default: str) -> list[str]:
 
 def load_config(overrides: dict | None = None) -> dict:
     load_dotenv(find_dotenv(usecwd=True))
+    # TODO: Procistiti malo polja, deluje mi kao da ima moze
+    #       Mozda i nema potrebe, ali nisam siguran
+    #       - Marko
     config = {
         "SQLALCHEMY_DATABASE_URI": os.getenv("DATABASE_URL"),
         "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
@@ -25,6 +28,7 @@ def load_config(overrides: dict | None = None) -> dict:
         "LOGIN_MAX_ATTEMPTS": int(os.getenv("LOGIN_MAX_ATTEMPTS", "3")),
         "LOGIN_BLOCK_SECONDS": int(os.getenv("LOGIN_BLOCK_SECONDS", "900")),
         "MAX_CONTENT_LENGTH": 10 * 1024 * 1024,
+        "FLASK_DEBUG": bool(os.getenv("FLASK_DEBUG", "False")),
         "DEBUG": _flag("FLASK_DEBUG"),
         # Adrese klijenta kojima je dozvoljen pristup (CORS i WebSocket), odvojene zarezom
         "CORS_ORIGINS": _list("CORS_ORIGINS", "http://localhost:5173"),
@@ -33,6 +37,11 @@ def load_config(overrides: dict | None = None) -> dict:
         "SOCKETIO_MESSAGE_QUEUE": os.getenv("SOCKETIO_MESSAGE_QUEUE", os.getenv("REDIS_URL")),
         "HOST": os.getenv("HOST", "127.0.0.1"),
         "PORT": int(os.getenv("PORT", "5000")),
+
+        "SMTP_HOST": os.getenv("SMTP_HOST"),
+        "SMTP_PORT": int(os.getenv("SMTP_PORT", "587")),
+        "SMTP_USER": os.getenv("SMTP_USER"),
+        "SMTP_PASSWORD": os.getenv("SMTP_PASSWORD"),
     }
     config.update(overrides or {})
 

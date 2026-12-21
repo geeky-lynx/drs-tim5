@@ -15,6 +15,7 @@ dependencies = [
     "flask-socketio>=5.7.3",
     "flask-sqlalchemy>=3.1.1",
     "gunicorn>=27.0.1",
+    "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
