@@ -39,6 +39,32 @@ describe('zaštićene stranice', () => {
     expect(localStorage.getItem('token')).toBeNull()
   })
 
+  it('kad server ne radi, sesija ostaje i može ponovo da se proveri', async () => {
+    localStorage.setItem('token', 'sacuvan')
+    let serverUp = false
+    mockApi({
+      'GET /api/auth/me': () =>
+        serverUp ? { status: 200, body: { user: ANA } } : { status: 502 },
+    })
+    renderApp('/')
+    expect(await screen.findByRole('heading', { name: 'Server nije dostupan' })).toBeInTheDocument()
+    expect(localStorage.getItem('token')).toBe('sacuvan')
+    expect(screen.queryByRole('link', { name: 'Prijava' })).not.toBeInTheDocument()
+
+    serverUp = true
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Pokušaj ponovo' }))
+    expect(await screen.findByRole('heading', { name: 'Zdravo, Ana!' })).toBeInTheDocument()
+  })
+
+  it('ni prekinuta mreža ne briše sesiju', async () => {
+    localStorage.setItem('token', 'sacuvan')
+    const fetchMock = mockApi({})
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    renderApp('/prijava')
+    expect(await screen.findByRole('heading', { name: 'Server nije dostupan' })).toBeInTheDocument()
+    expect(localStorage.getItem('token')).toBe('sacuvan')
+  })
+
   it('korisnik bez odgovarajuće uloge dobija poruku umesto stranice', async () => {
     localStorage.setItem('token', 't')
     mockApi({ 'GET /api/auth/me': { status: 200, body: { user: ANA } } })
@@ -97,6 +123,13 @@ describe('prijava', () => {
     renderApp('/prijava')
     await fillLogin('ana@example.com', 'pogresna1')
     expect(await screen.findByRole('alert')).toHaveTextContent('Pokušaj ponovo za 14 min.')
+  })
+
+  it('ugašen backend iza proxy-ja daje poruku da server nije dostupan', async () => {
+    mockApi({ 'POST /api/auth/login': { status: 502 } })
+    renderApp('/prijava')
+    await fillLogin('ana@example.com', 'planina123')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server nije dostupan.')
   })
 
   it('nedostupan server daje razumljivu poruku', async () => {

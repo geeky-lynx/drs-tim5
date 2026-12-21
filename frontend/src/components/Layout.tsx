@@ -3,7 +3,7 @@ import { Link, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context'
 
 export function Layout() {
-  const { user, logout } = useAuth()
+  const { user, unreachable, logout } = useAuth()
   const navigate = useNavigate()
   const [leaving, setLeaving] = useState(false)
 
@@ -30,7 +30,7 @@ export function Layout() {
                 Odjavi se
               </button>
             </>
-          ) : (
+          ) : unreachable ? null : (
             <>
               <Link to="/prijava">Prijava</Link>
               <Link to="/registracija">Registracija</Link>

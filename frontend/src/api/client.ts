@@ -28,6 +28,12 @@ interface RequestOptions {
   token?: string | null
 }
 
+const UNAVAILABLE_STATUSES = new Set([502, 503, 504])
+
+function unavailable(status: number): ApiError {
+  return new ApiError(status, 'server_unavailable', 'Server nije dostupan. Pokušaj ponovo.')
+}
+
 let unauthorizedHandler: (() => void) | null = null
 
 export function onUnauthorized(handler: (() => void) | null): void {
@@ -47,8 +53,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
   } catch {
-    throw new ApiError(0, 'network_error', 'Server nije dostupan. Pokušaj ponovo.')
+    throw unavailable(0)
   }
+
+  if (UNAVAILABLE_STATUSES.has(response.status)) throw unavailable(response.status)
 
   if (response.status === 204) return undefined as T
 
