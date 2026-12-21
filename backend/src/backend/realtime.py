@@ -17,7 +17,12 @@ from backend.errors import ApiError
 
 ADMINS_ROOM = "admins"
 
-socketio = SocketIO()
+_socketio = SocketIO()
+
+
+
+def get_socketio() -> SocketIO:
+    return _socketio
 
 
 def user_room(user_id: int) -> str:
@@ -25,7 +30,7 @@ def user_room(user_id: int) -> str:
 
 
 def init_realtime(app: Flask) -> None:
-    socketio.init_app(
+    _socketio.init_app(
         app,
         cors_allowed_origins=app.config["CORS_ORIGINS"],
         message_queue=app.config["SOCKETIO_MESSAGE_QUEUE"] or None,
@@ -33,7 +38,7 @@ def init_realtime(app: Flask) -> None:
     )
 
 
-@socketio.on("connect")
+@_socketio.on("connect")
 def handle_connect(auth):
     # Uvoz ovde da izbegnemo kružni uvoz (decorators -> models -> extensions)
     from backend.auth.tokens import verify_token
@@ -56,13 +61,13 @@ def handle_connect(auth):
     join_room(user_room(user.id))
     if user.role == Role.ADMIN.value:
         join_room(ADMINS_ROOM)
-    socketio.emit("connected", {"user_id": user.id, "role": user.role}, to=request.sid)
+    _socketio.emit("connected", {"user_id": user.id, "role": user.role}, to=request.sid)
     return None
 
 
 def notify_user(user_id: int, type_: str, message: str, data: dict | None = None) -> None:
     """Šalje obaveštenje jednom korisniku (svim njegovim otvorenim tabovima)."""
-    socketio.emit(
+    _socketio.emit(
         "notification",
         {"type": type_, "message": message, "data": data or {}},
         to=user_room(user_id),
@@ -77,7 +82,7 @@ def notify_users(user_ids, type_: str, message: str, data: dict | None = None) -
 
 def notify_admins(type_: str, data: dict | None = None) -> None:
     """Događaj koji vide svi prijavljeni administratori."""
-    socketio.emit("admin_event", {"type": type_, "data": data or {}}, to=ADMINS_ROOM)
+    _socketio.emit("admin_event", {"type": type_, "data": data or {}}, to=ADMINS_ROOM)
 
 
 def external_emitter(redis_url: str) -> SocketIO:

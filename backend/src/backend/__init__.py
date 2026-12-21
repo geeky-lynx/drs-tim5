@@ -4,7 +4,7 @@ from flask_cors import CORS
 from backend.config import load_config
 from backend.errors import register_error_handlers
 from backend.extensions import db, migrate, redis_client, socketio
-from backend.realtime import init_realtime, socketio
+from backend.realtime import init_realtime
 from backend.hiking.routes import hiking_bp
 
 
