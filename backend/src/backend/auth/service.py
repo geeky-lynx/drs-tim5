@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from flask import current_app
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -57,8 +58,11 @@ def authenticate(email: str, password: str) -> User:
         valid = user.check_password(password)
 
     if not valid:
-        login_guard.record_failure(email)
-        raise ApiError(401, "invalid_credentials", "Pogrešan email ili lozinka.")
+        message = "Pogrešan email ili lozinka."
+        if login_guard.record_failure(email):
+            minutes = max(current_app.config["LOGIN_BLOCK_SECONDS"] // 60, 1)
+            message += f" Nalog je zaključan na {minutes} min zbog previše neuspešnih pokušaja."
+        raise ApiError(401, "invalid_credentials", message)
 
     login_guard.clear_failures(email)
     return user
