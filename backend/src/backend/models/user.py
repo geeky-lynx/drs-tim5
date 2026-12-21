@@ -7,6 +7,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from backend.extensions import db
 
+from sqlalchemy import CheckConstraint, DateTime, String, LargeBinary, func
+
 
 class Role(StrEnum):
     HIKER = "planinar"
@@ -66,3 +68,9 @@ class User(db.Model):
             "role": self.role,
             "created_at": self.created_at.isoformat(),
         }
+
+    #the profile picture isn't stored in the database as bytes
+    avatar: Mapped[bytes | None] = mapped_column(LargeBinary, nullable = True)
+
+    #we also store the image type so the browser knows how to display it
+    avatar_mime: Mapped[str | None] = mapped_column(String(30), nullable = True)

@@ -9,12 +9,12 @@ ALLOWED_FIELDS = ["first_name", "last_name", "country", "street", "street_number
 
 def validate_profile_update(data):
     if not isinstance(data, dict) or not data:
-        raise ApiError(400, "invalid_json", "Send data for changes.")
+        raise ApiError(400, "invalid_json", "Posaljite podatke za izmenu.")
 
     #preventing the user to change fields they shouldn't
     for field in data:
         if field not in ALLOWED_FIELDS:
-            raise ApiError(422, "unknown_fields", "Not allowed!")
+            raise ApiError(422, "unknown_fields", "Izmena ovog polja nije dozvoljena!")
 
     clean = {}
 
@@ -22,19 +22,19 @@ def validate_profile_update(data):
         if field in data:
             value = data[field]
             if(not isinstance(value, str) or not value.strip() or len(value.strip()) > limit or not value.strip().isprintable()):
-                raise ApiError(422, "validation_error", f"Invalid field {field}")
+                raise ApiError(422, "validation_error", f"Neispravna vrednost za polje {field}")
 
             clean[field] = value.strip()
 
     if "email" in data:
         if not isinstance(data["email"], str):
-            raise ApiError(422, "validation_error", "Incorrect email!")
+            raise ApiError(422, "validation_error", "Neispravna email adresa!")
 
         try:
             result = validate_email(data["email"].strip(), check_deliverability=False,) 
             clean["email"] = result.normalized.lower() 
         except EmailNotValidError: 
-            raise ApiError(422, "validation_error", "Incorrect email!")
+            raise ApiError(422, "validation_error", "Neispravna email adresa!")
 
     if "birth_date" in data:
         try:
@@ -44,11 +44,11 @@ def validate_profile_update(data):
 
             clean["birth_date"] = birth_date 
         except(ValueError, TypeError):
-            raise ApiError(422, "validation_error", "Invalid date of birth!")
+            raise ApiError(422, "validation_error", "Neispravan datum rodjenja!")
 
     if "gender" in data:
         if data["gender"] not in [gender.value for gender in Gender]:
-            raise ApiError(422, "validation_error", "Invalid gender")
+            raise ApiError(422, "validation_error", "Neispravna vrednost za pol!")
         clean["gender"] = data["gender"]
 
     return clean

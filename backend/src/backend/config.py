@@ -15,7 +15,12 @@ def load_config(overrides: dict | None = None) -> dict:
         "LOGIN_MAX_ATTEMPTS": int(os.getenv("LOGIN_MAX_ATTEMPTS", "3")),
         "LOGIN_BLOCK_SECONDS": int(os.getenv("LOGIN_BLOCK_SECONDS", "900")),
         "MAX_CONTENT_LENGTH": 10 * 1024 * 1024,
-        "FLASK_DEBUG": bool(os.getenv("FLASK_DEBUG", "False"))
+        "FLASK_DEBUG": bool(os.getenv("FLASK_DEBUG", "False")),
+
+        "SMTP_HOST": os.getenv("SMTP_HOST"),
+        "SMTP_PORT": int(os.getenv("SMTP_PORT", "587")),
+        "SMTP_USER": os.getenv("SMTP_USER"),
+        "SMTP_PASSWORD": os.getenv("SMTP_PASSWORD"),
     }
     config.update(overrides or {})
 
