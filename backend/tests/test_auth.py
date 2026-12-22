@@ -86,8 +86,10 @@ def test_wrong_email_and_wrong_password_look_the_same(client, registered):
 
 @pytest.mark.parametrize("email", ["ana@example.com", "niko@example.com"])
 def test_third_failure_blocks_login(app, client, registered, email):
-    statuses = [login(client, email, "pogresna1").status_code for _ in range(3)]
-    assert statuses == [401, 401, 429]
+    responses = [login(client, email, "pogresna1") for _ in range(3)]
+    assert [response.status_code for response in responses] == [401, 401, 401]
+    assert "zaključan" not in responses[1].json["error"]["message"]
+    assert "zaključan na 15 min" in responses[2].json["error"]["message"]
 
     response = login(client, email)
     assert response.status_code == 429

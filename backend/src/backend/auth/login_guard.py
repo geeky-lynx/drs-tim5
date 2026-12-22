@@ -27,19 +27,21 @@ def ensure_not_blocked(email: str) -> None:
         raise _blocked_error(max(remaining, 1))
 
 
-def record_failure(email: str) -> None:
+def record_failure(email: str) -> bool:
     window = current_app.config["LOGIN_BLOCK_SECONDS"]
     with redis_client.client.pipeline(transaction=True) as pipe:
         pipe.incr(_fail_key(email))
         pipe.expire(_fail_key(email), window, nx=True)
         attempts, _ = pipe.execute()
 
-    if attempts >= current_app.config["LOGIN_MAX_ATTEMPTS"]:
-        with redis_client.client.pipeline(transaction=True) as pipe:
-            pipe.set(_block_key(email), "1", ex=window)
-            pipe.delete(_fail_key(email))
-            pipe.execute()
-        raise _blocked_error(window)
+    if attempts < current_app.config["LOGIN_MAX_ATTEMPTS"]:
+        return False
+
+    with redis_client.client.pipeline(transaction=True) as pipe:
+        pipe.set(_block_key(email), "1", ex=window)
+        pipe.delete(_fail_key(email))
+        pipe.execute()
+    return True
 
 
 def clear_failures(email: str) -> None:
