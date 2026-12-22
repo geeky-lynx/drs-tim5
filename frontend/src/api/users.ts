@@ -43,7 +43,7 @@ export function fetchUsers(token: string): Promise<{users: AdminUser[]}> {
 }
 
 export function deleteUser(id: number, token: string): Promise<void> {
-    return apiRequest(`'admin/users/${id}`, {method: 'DELETE', token })
+    return apiRequest(`/admin/users/${id}`, {method: 'DELETE', token })
 }
 
 export function fetchAuthorRequests(token: string): Promise<{requests: AuthorRequest[]}> {

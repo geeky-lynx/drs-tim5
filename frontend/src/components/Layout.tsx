@@ -27,6 +27,8 @@ export function Layout() {
                 {user.first_name} {user.last_name}
               </span>
               <Link to="/profil">Moj profil</Link>
+              {user.role == 'administrator' && (<Link to="/admin">Administracija</Link>)}
+              
               <button type="button" className="secondary" onClick={handleLogout} disabled={leaving}>
                 Odjavi se
               </button>

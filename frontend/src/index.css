@@ -180,3 +180,18 @@ button.secondary:hover:not(:disabled) {
 .status {
   text-align: center;
 }
+
+.admin-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+button.danger {
+  background-color: #b93b3b;
+  color: white;
+}
+
+button.danger:hover {
+  background-color: #972e2e;
+}
