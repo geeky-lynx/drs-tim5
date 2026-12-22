@@ -7,6 +7,16 @@ from backend.users.service import submit_author_request, get_author_requests
 
 from backend.models import Role
 
+from backend.users.avatar import save_avatar
+
+from io import BytesIO
+from flask import send_file
+from backend.extensions import db
+from backend.models import User
+from backend.errors import ApiError
+
+from backend.extensions import socketio 
+
 #blueprint groups all API routes related to users
 users_bp = Blueprint("users", __name__)
 
@@ -32,6 +42,7 @@ def request_author_role():
     user = g.current_user
 
     author_request = submit_author_request(user)
+    socketio.emit("author_request_created", {"id": author_request.id, "user_id": user.id}, to="admins")
     return{"id": author_request.id, "status": author_request.status}, 200
 
 admin_bp = Blueprint("admin", __name__)
@@ -59,3 +70,24 @@ def remove_user(user_id):
 def list_users():
     users = get_all_users()
     return{"users": users}, 200
+
+@users_bp.post("/me/avatar")
+@login_required
+def upload_avatar():
+    #get the logged in user
+    user = g.current_user
+    file = request.files.get("avatar")
+    save_avatar(user, file)
+    return{"message": "Slika je sacuvana!"}, 200
+
+@users_bp.get("/<int:user_id>/avatar")
+@login_required
+def get_avatar(user_id):
+    user = db.session.get(User, user_id)
+
+    if user is None:
+        raise ApiError(404, "user_not_found", "Korisnik ne postoji!")
+    if user.avatar is None:
+        raise ApiError(404, "avatar_not_found", "Korisnik nema sliku!")
+
+    return send_file(BytesIO(user.avatar), mimetype = user.avatar_mime)

@@ -26,6 +26,8 @@ def login():
 @login_required
 def logout():
     revoke_token(g.token_payload)
+    from backend.socket_events import disconnect_token
+    disconnect_token(g.token_payload['jti'])
     return "", 204
 
 

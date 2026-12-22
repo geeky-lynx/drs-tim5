@@ -26,6 +26,9 @@ def app():
             "JWT_TTL_SECONDS": 3600,
             "LOGIN_MAX_ATTEMPTS": 3,
             "LOGIN_BLOCK_SECONDS": 900,
+            "CORS_ORIGINS": ["http://localhost:5173"],
+            # Testovi rade u jednom procesu, pa im ne treba Redis red za WebSocket
+            "SOCKETIO_MESSAGE_QUEUE": None,
         }
     )
     with app.app_context():
