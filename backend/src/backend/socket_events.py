@@ -27,9 +27,12 @@ def handle_connect(auth):
         return False
 
     join_room(f"token:{data['jti']}")
+    join_room(f"user:{user.id}")
 
     if user.role == Role.ADMIN.value:
         join_room("admins")
+
+    socketio.emit("connected", {"user_id": user.id, "role": user.role}, to=request.sid,)
 
 def disconnect_token(jti):
     room = f"token:{jti}"

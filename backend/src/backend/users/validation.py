@@ -9,7 +9,7 @@ ALLOWED_FIELDS = ["first_name", "last_name", "country", "street", "street_number
 
 def validate_profile_update(data):
     if not isinstance(data, dict) or not data:
-        raise ApiError(400, "invalid_json", "Posaljite podatke za izmenu.")
+        raise ApiError(400, "invalid_json", "Pošaljite podatke za izmenu.")
 
     #preventing the user to change fields they shouldn't
     for field in data:
@@ -44,7 +44,7 @@ def validate_profile_update(data):
 
             clean["birth_date"] = birth_date 
         except(ValueError, TypeError):
-            raise ApiError(422, "validation_error", "Neispravan datum rodjenja!")
+            raise ApiError(422, "validation_error", "Neispravan datum rođenja!")
 
     if "gender" in data:
         if data["gender"] not in [gender.value for gender in Gender]:

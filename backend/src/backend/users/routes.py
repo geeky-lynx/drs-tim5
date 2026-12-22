@@ -78,7 +78,7 @@ def upload_avatar():
     user = g.current_user
     file = request.files.get("avatar")
     save_avatar(user, file)
-    return{"message": "Slika je sacuvana!"}, 200
+    return{"message": "Slika je sačuvana!"}, 200
 
 @users_bp.get("/<int:user_id>/avatar")
 @login_required

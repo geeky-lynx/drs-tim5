@@ -8,3 +8,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
+
+vi.mock('socket.io-client', () => ({
+  io: () => ({
+    on: vi.fn().mockReturnThis(),
+    disconnect: vi.fn(),
+  }),
+}))

@@ -4,6 +4,9 @@ import { ApiError, onUnauthorized } from '../api/client'
 import type { RegisterData, User } from '../api/types'
 import { AuthContext, type AuthState } from './context'
 
+import * as usersApi from '../api/users'
+import type {ProfileData} from '../api/users'
+
 const TOKEN_KEY = 'token'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -81,6 +84,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession()
   }, [token, clearSession])
 
+  const saveProfile = useCallback(async (data: ProfileData) => {
+    if(!token) throw new Error('Nisi prijavljen/a!')
+
+    const result = await usersApi.updateProfile(data, token)
+    setUser(result.user)
+    return result.user
+  }, [token])
+
   const value = useMemo<AuthState>(
     () => ({
       user,
@@ -92,8 +103,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       retry,
+      saveProfile
     }),
-    [user, token, checking, unreachable, sessionExpired, login, register, logout, retry],
+    [user, token, checking, unreachable, sessionExpired, login, register, logout, retry, saveProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
