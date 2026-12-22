@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react'
 import type { RegisterData, User } from '../api/types'
 
+import type{ProfileData} from '../api/users'
+
 export interface AuthState {
   user: User | null
   token: string | null
@@ -11,6 +13,7 @@ export interface AuthState {
   register: (data: RegisterData) => Promise<User>
   logout: () => Promise<void>
   retry: () => Promise<void>
+  saveProfile: (data: ProfileData) => Promise<User>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

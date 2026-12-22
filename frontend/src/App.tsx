@@ -6,6 +6,8 @@ import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
 
+import {ProfilePage} from './pages/ProfilePage'
+
 export function App() {
   return (
     <Routes>
@@ -16,6 +18,7 @@ export function App() {
         </Route>
         <Route element={<RequireAuth />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/profil" element={<ProfilePage/>} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

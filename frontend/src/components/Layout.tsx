@@ -26,6 +26,7 @@ export function Layout() {
               <span className="who">
                 {user.first_name} {user.last_name}
               </span>
+              <Link to="/profil">Moj profil</Link>
               <button type="button" className="secondary" onClick={handleLogout} disabled={leaving}>
                 Odjavi se
               </button>
