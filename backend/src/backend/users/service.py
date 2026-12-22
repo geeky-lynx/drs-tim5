@@ -176,6 +176,12 @@ def delete_user(user_id, admin_id):
         db.session.rollback()
         raise ApiError(409, "user_in_use", "Korisnik ima povezane podatke.")
 
+    notify_user(
+        user_id,
+        "account_deleted",
+        "Tvoj nalog je obrisan.",
+    )
+
 
 def get_all_users():
     users = User.query.all()

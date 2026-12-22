@@ -24,9 +24,10 @@ export function RealtimeNotifications() {
     socket.on('notification', (notification: { type: string; message: string }) => {
       setMessages((current) => [notification.message, ...current])
 
-      if (notification.type === 'author_request_reviewed') {
+      if (notification.type === 'author_request_reviewed' || notification.type === 'account_deleted') 
+    {
         void retry()
-      }
+    }
     })
 
     socket.on('admin_event', (event: { type: string }) => {
