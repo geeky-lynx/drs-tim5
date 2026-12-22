@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context'
 
+import{RealtimeNotifications} from './RealtimeNotifications'
+
 export function Layout() {
   const { user, unreachable, logout } = useAuth()
   const navigate = useNavigate()
@@ -42,6 +44,7 @@ export function Layout() {
         </nav>
       </header>
       <main>
+        {user && <RealtimeNotifications key={user.id} />}
         <Outlet />
       </main>
     </>

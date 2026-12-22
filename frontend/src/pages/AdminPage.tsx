@@ -54,6 +54,18 @@ export function AdminPage(){
         })
     }, [token])
 
+    useEffect(() => {
+        function refreshAdminData() {
+        void loadData()
+    }
+
+        window.addEventListener('admin-data-changed', refreshAdminData)
+
+        return () => {
+            window.removeEventListener('admin-data-changed', refreshAdminData)
+        }
+    }, [loadData])
+
     async function handleDelete(id: number){
         if(!token) return 
         if(!window.confirm('Želiš li da obrišeš korisnika?')) return 
