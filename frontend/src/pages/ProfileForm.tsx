@@ -25,14 +25,14 @@ export function ProfileForm({user}: {user: User})
 
         try{
             await saveProfile(data)
-            setMessage('Profil je uspesno izmenjen!')
+            setMessage('Profil je uspešno izmenjen!')
         }
         catch(error){
             if(error instanceof ApiError){
                 setMessage(error.message)
             }
             else{
-                setMessage('Doslo je do greske!')
+                setMessage('Došlo je do greške!')
             }
         }
         finally{

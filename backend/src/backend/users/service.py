@@ -49,7 +49,7 @@ def update_profile(user, data):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        raise ApiError(409, "data_conflict", "Promene nisu sacuvane.")
+        raise ApiError(409, "data_conflict", "Promene nisu sačuvane.")
 
     return user
 
@@ -59,7 +59,7 @@ def submit_author_request(user):
 
     author_request = AuthorRequest.query.filter_by(user_id = user.id).first()
     if author_request and author_request.status == "pending":
-        raise ApiError(409, "request_pending", "Zahtev ceka na odobrenje!")
+        raise ApiError(409, "request_pending", "Zahtev čeka na odobrenje!")
 
     if author_request is None:
         author_request = AuthorRequest(user_id = user.id)
@@ -72,7 +72,7 @@ def submit_author_request(user):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        raise ApiError(409, "request_conflict", "Zahtev nije sacuvan.")
+        raise ApiError(409, "request_conflict", "Zahtev nije sačuvan.")
 
     #live event so admins see the new request without refreshing (WebSocket)
     notify_admins("author_request_created", {"id": author_request.id, "user_id": user.id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "status": author_request.status, "rejection_reason": None,})
@@ -95,7 +95,7 @@ def get_author_requests():
 
 def review_author_request(request_id, data):
     if not isinstance(data, dict):
-        raise ApiError(400, "invalid_json", "Posalji podatke.")
+        raise ApiError(400, "invalid_json", "Pošalji podatke.")
 
     decision = data.get("decision")
 
@@ -108,7 +108,7 @@ def review_author_request(request_id, data):
         raise ApiError(404, "request_not_found", "Zahtev ne postoji")
 
     if author_request.status != "pending":
-        raise ApiError(409, "already_reviewed", "Zahtev je vec obradjen!")
+        raise ApiError(409, "already_reviewed", "Zahtev je vec obrađen!")
 
     user = User.query.filter_by(id = author_request.user_id).first()
 
@@ -127,7 +127,7 @@ def review_author_request(request_id, data):
             raise ApiError(422, "missing_reason", "Razlog je obavezan.")
 
         if len(reason.strip()) > 500:
-            raise ApiError(422, "invalid_reason", "Razlog moze imati do 500 karaktera.")
+            raise ApiError(422, "invalid_reason", "Razlog može imati do 500 karaktera.")
 
         author_request.status = "rejected"
         author_request.rejection_reason = reason.strip()
@@ -140,11 +140,11 @@ def review_author_request(request_id, data):
     subject = ""
     text    = ""
     if author_request.status == "approved":
-        message = "Vas zahtev za ulogu autora je odobren."
+        message = "Vaš zahtev za ulogu autora je odobren."
         subject = "Zahtev za ulogu autora"
         text = "Tvoj zahtev je odobren. Sada si autor"
     else:
-        message = f"Vas zahtev za ulogu autora je odbijen. Razlog: {author_request.rejection_reason}"
+        message = f"Vaš zahtev za ulogu autora je odbijen. Razlog: {author_request.rejection_reason}"
         subject = "Zahtev za ulogu autora"
         text = f"Tvoj zahtev je odbijen. Razlog: {author_request.rejection_reason}"
         
@@ -156,7 +156,7 @@ def review_author_request(request_id, data):
 
 def delete_user(user_id, admin_id):
     if user_id == admin_id:
-        raise ApiError(403, "forbidden", "Ne mozes obrisati svoj nalog.")
+        raise ApiError(403, "forbidden", "Ne možeš obrisati svoj nalog.")
 
     user = User.query.filter_by(id = user_id).first()
 
