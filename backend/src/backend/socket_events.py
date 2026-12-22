@@ -4,6 +4,7 @@ from backend.extensions import socketio, db
 from backend.auth.tokens import verify_token
 from backend.models import User, Role
 from backend.errors import ApiError
+from backend.realtime import ADMINS_ROOM, user_room
 
 @socketio.on("connect")
 def handle_connect(auth):
@@ -27,9 +28,11 @@ def handle_connect(auth):
         return False
 
     join_room(f"token:{data['jti']}")
+    # soba za obaveštenja jednom korisniku (realtime.notify_user)
+    join_room(user_room(user.id))
 
     if user.role == Role.ADMIN.value:
-        join_room("admins")
+        join_room(ADMINS_ROOM)
 
 def disconnect_token(jti):
     room = f"token:{jti}"

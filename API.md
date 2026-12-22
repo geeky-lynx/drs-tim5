@@ -89,13 +89,14 @@ Predlog, popuniti pri implementaciji:
 ## WebSocket (Socket.IO)
 
 Klijent se povezuje na isti server kao REST: `io(URL, { auth: { token } })`.
-Bez ispravnog tokena veza se odbija. Server šalje:
+Bez ispravnog tokena veza se odbija. Pri odjavi (`POST /api/auth/logout`) server
+zatvara sve WebSocket veze otvorene tim tokenom. Server šalje:
 
 | Događaj | Kome | Sadržaj |
 |---|---|---|
-| `connected` | korisniku pri povezivanju | `{user_id, role}` |
 | `notification` | jednom korisniku | `{type, message, data}` |
 | `admin_event` | svim administratorima | `{type, data}` |
+| `author_request_created` | svim administratorima | `{id, user_id}` (šalje `users/routes.py`; isto što i `admin_event` istog tipa, dogovoriti koji frontend koristi) |
 
 Vrste (`type`) koje postoje:
 

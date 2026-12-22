@@ -16,7 +16,6 @@ def create_app(overrides: dict | None = None) -> Flask:
     migrate.init_app(app, db)
     redis_client.init_app(app)
     register_error_handlers(app)
-    socketio.init_app(app)
 
     # Dozvoljavamo pozive samo sa adrese klijenta (CORS_ORIGINS u .env)
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
@@ -33,10 +32,11 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(users_bp, url_prefix="/api/users")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
-    # Osoba 3: ovde dodati trails_bp sa url_prefix="/api/trails"
-    from backend import socket_events #noqa: F401
     app.register_blueprint(hiking_bp, url_prefix="/api/hiking")
-    
+
+    # Uvozom se registruje handle_connect za WebSocket (socket_events.py)
+    from backend import socket_events  # noqa: F401
+
     return app
 
 
@@ -50,5 +50,3 @@ def main() -> None:
         debug=app.config["DEBUG"],
         allow_unsafe_werkzeug=True,
     )
-    # TODO(marko): ako je ovaj kod iznad ok, ovaj komentar moze da se izbrise
-    # socketio.run(app, port = 5000, allow_unsafe_werkzeug=True)

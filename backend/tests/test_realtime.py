@@ -3,7 +3,9 @@ from sqlalchemy import select
 
 from backend.extensions import db
 from backend.models import Role, User
-from backend.realtime import socketio
+from backend.realtime import get_socketio
+
+socketio = get_socketio()
 
 ADMIN_DATA = {
     "first_name": "Marko",
@@ -81,7 +83,38 @@ def test_socket_accepts_valid_token(app, client, hiker_token):
         app, flask_test_client=client, auth={"token": hiker_token}
     )
     assert socket_client.is_connected()
-    assert events(socket_client, "connected")[0]["role"] == "planinar"
+
+
+def test_logout_disconnects_socket_of_that_token(app, client, hiker_token):
+    socket_client = socketio.test_client(
+        app, flask_test_client=client, auth={"token": hiker_token}
+    )
+    assert socket_client.is_connected()
+
+    assert client.post("/api/auth/logout", headers=bearer(hiker_token)).status_code == 204
+    assert not socket_client.is_connected()
+
+
+def test_user_is_notified_when_request_is_approved(app, client, hiker_token, admin_token):
+    request_id = client.post(
+        "/api/users/me/author-request", headers=bearer(hiker_token)
+    ).json["id"]
+    hiker_socket = socketio.test_client(
+        app, flask_test_client=client, auth={"token": hiker_token}
+    )
+    hiker_socket.get_received()
+
+    response = client.patch(
+        f"/api/admin/author-requests/{request_id}",
+        json={"decision": "approve"},
+        headers=bearer(admin_token),
+    )
+    assert response.status_code == 200
+
+    notification = events(hiker_socket, "notification")[0]
+    assert notification["type"] == "author_request_reviewed"
+    assert notification["data"]["status"] == "approved"
+    assert notification["data"]["role"] == "autor"
 
 
 def test_admin_sees_new_author_request_live(app, client, hiker_token, admin_token):
