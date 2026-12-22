@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from backend.extensions import db
 from backend.models import Role, User
-from backend.realtime import get_socketio
+from backend.realtime import _origin_checker, get_socketio
 
 socketio = get_socketio()
 
@@ -157,3 +157,23 @@ def test_user_is_notified_when_request_is_rejected(app, client, hiker_token, adm
     assert notification["type"] == "author_request_reviewed"
     assert notification["data"]["status"] == "rejected"
     assert "Premalo iskustva." in notification["message"]
+
+
+
+# Test klijent Flask-SocketIO preskače proveru adrese, pa proveravamo samu funkciju
+@pytest.mark.parametrize(
+    ("origin", "environ", "allowed"),
+    [
+        ("http://localhost:5173", {"HTTP_HOST": "localhost:5000"}, True),
+        # aplikacija otvorena sa drugog računara preko nginx-a (ista adresa)
+        ("http://192.168.1.10:8080", {"HTTP_HOST": "192.168.1.10:8080"}, True),
+        ("http://192.168.1.10:8080", {"HTTP_HOST": "backend:5000",
+                                      "HTTP_X_FORWARDED_HOST": "192.168.1.10:8080"}, True),
+        ("http://evil.example", {"HTTP_HOST": "192.168.1.10:8080"}, False),
+        ("http://evil.example", {}, False),
+        (None, {"HTTP_HOST": "localhost:5000"}, False),
+    ],
+)
+def test_socket_origin_check(origin, environ, allowed):
+    check = _origin_checker(["http://localhost:5173"])
+    assert check(origin, environ) is allowed

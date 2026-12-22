@@ -1,0 +1,64 @@
+# Cela aplikacija lokalno: docker compose up --build
+# Otvoriti http://localhost:8080 (ili http://<IP ovog računara>:8080 sa drugog računara).
+# Za razvoj backenda bez Docker-a i dalje važi backend/compose.dev.yml.
+name: drs
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: drs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-drs}
+      POSTGRES_DB: drs
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drs"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://drs:${POSTGRES_PASSWORD:-drs}@db:5432/drs
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?Upisati JWT_SECRET u .env pored compose.yml (vidi .env.example)}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      FLASK_DEBUG: "false"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Dostupan i sa drugih računara (npr. frontend koji radi na drugoj mašini)
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health')"]
+      interval: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  db-data:

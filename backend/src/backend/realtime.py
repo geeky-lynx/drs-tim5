@@ -10,6 +10,8 @@ Događaji (dogovor sa frontendom, detalji u API.md):
   "admin_event"      - događaj za administratore        {type, data}
 """
 
+from urllib.parse import urlsplit
+
 from flask import Flask
 from flask_socketio import SocketIO
 
@@ -26,10 +28,26 @@ def user_room(user_id: int) -> str:
     return f"user:{user_id}"
 
 
+def _origin_checker(allowed: list[str]):
+    """Dozvoljava adrese iz CORS_ORIGINS i stranicu sa iste adrese kao server.
+
+    Iza nginx-a (Docker) frontend i API su na istoj adresi, pa ovo radi i kada se
+    aplikacija otvori sa drugog računara (npr. http://192.168.1.10:8080).
+    """
+
+    def check(origin, environ):
+        if origin in allowed:
+            return True
+        host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST")
+        return bool(origin and host) and urlsplit(origin).netloc == host.split(",")[0].strip()
+
+    return check
+
+
 def init_realtime(app: Flask) -> None:
     _socketio.init_app(
         app,
-        cors_allowed_origins=app.config["CORS_ORIGINS"],
+        cors_allowed_origins=_origin_checker(app.config["CORS_ORIGINS"]),
         message_queue=app.config["SOCKETIO_MESSAGE_QUEUE"] or None,
         async_mode="threading",
     )
