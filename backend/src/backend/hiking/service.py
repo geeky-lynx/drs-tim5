@@ -67,35 +67,35 @@ def update(user: User, data: dict):
         raise ApiError(403, "unauthorized", "Niste autor ove rute")
         
     if "mountain" in data:
-        hiking.mountain = data["mountain"],
+        hiking.mountain = data["mountain"]
     if "track_kind" in data:
-        hiking.track_kind = data["track_kind"],
+        hiking.track_kind = data["track_kind"]
     if "length" in data:
-        hiking.length = float(data["length"]),
+        hiking.length = float(data["length"])
     if "altitude" in data:
-        hiking.altitude = float(data["altitude"]),
+        hiking.altitude = float(data["altitude"])
     if "highest_point_latitude" in data:
-        hiking.highest_point_latitude = float(data["highest_point_latitude"]),
+        hiking.highest_point_latitude = float(data["highest_point_latitude"])
     if "highest_point_longitude" in data:
-        hiking.highest_point_longitude = float(data["highest_point_longitude"]),
+        hiking.highest_point_longitude = float(data["highest_point_longitude"])
     if "recommended_season" in data:
-        hiking.recommended_season = data["recommended_season"],
+        hiking.recommended_season = data["recommended_season"]
     if "recommended_daytime" in data:
-        hiking.recommended_daytime = data["recommended_daytime"],
+        hiking.recommended_daytime = data["recommended_daytime"]
     if "estimated_duration" in data:
-        hiking.estimated_duration = int(data["estimated_duration"]),
+        hiking.estimated_duration = int(data["estimated_duration"])
     if "difficulty" in data:
-        hiking.difficulty = data["difficulty"],
+        hiking.difficulty = data["difficulty"]
     if "recommended_team_size" in data:
-        hiking.recommended_team_size = data["recommended_team_size"],
+        hiking.recommended_team_size = data["recommended_team_size"]
     if "required_equipment" in data:
-        hiking.required_equipment = data["required_equipment"],
+        hiking.required_equipment = data["required_equipment"]
     if "description" in data:
-        hiking.description = data["description"],
+        hiking.description = data["description"]
     if "picture_url" in data:
-        hiking.picture_url = data["picture_url"],
+        hiking.picture_url = data["picture_url"]
     if "additional_marks" in data:
-        hiking.additional_marks = data["additional_marks"],
+        hiking.additional_marks = data["additional_marks"]
 
     try:
         db.session.commit()
@@ -164,8 +164,7 @@ def update_rating(user: User, data: dict):
         raise ApiError(403, "unauthorized", "Niste autor ove rute")
         
     if "stars" in data:
-        hiking.mountain = data["stars"],
-    
+        hiking.mountain = data["stars"]
 
     try:
         db.session.commit()

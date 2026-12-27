@@ -14,7 +14,7 @@ def create_hiking():
     raw_data = request.get_json()
     validate_creation_data_or_throw(user, raw_data)
     service.create(user, raw_data)
-    return {"message": "Uspesno je napravljena planinskka ruta", "hikingRoute": raw_data}
+    return {"message": "Uspesno je napravljena planinska ruta", "hikingRoute": raw_data}
 
 
 
@@ -22,7 +22,7 @@ def create_hiking():
 @role_required(Role.AUTHOR, Role.HIKER)
 def get_hiking_by_id(hiking_id: int):
     hiking = service.get_by_id(hiking_id)
-    return {"message": "Uspesno je procitana planinskka ruta", "hikingRoute": hiking}
+    return {"message": "Uspesno je procitana planinska ruta", "hikingRoute": hiking}
 
 
 
@@ -30,7 +30,7 @@ def get_hiking_by_id(hiking_id: int):
 @role_required(Role.AUTHOR, Role.HIKER)
 def get_all_hiking():
     hikings = service.get_all()
-    return {"message": "Uspesno su procitane planinskke rute", "hikingRoutes": hikings}
+    return {"message": "Uspesno su procitane planinske rute", "hikingRoutes": hikings}
 
 
 
@@ -41,7 +41,7 @@ def update_hiking():
     raw_data = request.get_json()
     validate_update_data_or_throw(user, raw_data)
     service.create(user, raw_data)
-    return {"message": "Uspesno je azurirana planinskka ruta", "hikingRoute": raw_data}
+    return {"message": "Uspesno je azurirana planinska ruta", "hikingRoute": raw_data}
 
 
 
@@ -50,7 +50,7 @@ def update_hiking():
 def delete_hiking_by_id(hiking_id: int):
     user = g.current_user
     service.delete_by_id(user, hiking_id)
-    return {"message": "Uspesno je obrisana planinskka ruta"}
+    return {"message": "Uspesno je obrisana planinska ruta"}
 
 
 
