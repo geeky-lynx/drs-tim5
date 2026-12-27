@@ -48,7 +48,8 @@ def update_hiking():
 @hiking_bp.delete("/delete_by_id/<int:hiking_id>")
 @role_required(Role.AUTHOR)
 def delete_hiking_by_id(hiking_id: int):
-    service.delete_by_id(hiking_id)
+    user = g.current_user
+    service.delete_by_id(user, hiking_id)
     return {"message": "Uspesno je obrisana planinskka ruta"}
 
 

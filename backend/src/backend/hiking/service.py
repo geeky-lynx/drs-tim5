@@ -106,10 +106,14 @@ def update(user: User, data: dict):
 
 
 
-def delete_by_id(id: int):
+def delete_by_id(user: User, id: int):
     hiking = HikingRoute.query.filter_by(id = id).first()
     if hiking is None:
         raise ApiError(404, "not_found", "Planinska ruta ne postoji")
+
+    if user.id != hiking.author_id:
+        raise ApiError(403, "unauthorized", "Nije vasa planinska ruta")
+
     try:
         db.session.delete(hiking)
         db.session.commit()
