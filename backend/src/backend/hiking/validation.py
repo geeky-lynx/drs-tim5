@@ -119,7 +119,7 @@ def _is_data_format_valid_or_throw(data: dict, allowed_fields: list[str], is_id_
         raise ApiError(400, "invalid_json", "Polja su neodgovarajuceg formata")
 
     conditions: list[bool] = [
-       _is_coordinates_in_range(float(data["latitude"]), float(data["longitude"])),
+       _is_coordinates_in_range(float(data["highest_point_latitude"]), float(data["highest_point_longitude"])),
        _is_altitude_in_range(float(data["altitude"])),
     ]
     if False in conditions:
@@ -130,14 +130,14 @@ def _is_data_format_valid_or_throw(data: dict, allowed_fields: list[str], is_id_
 
 
 def validate_creation_data_or_throw(user: User, data: dict):
-    if user.role == Role.AUTHOR.value:
+    if user.role != Role.AUTHOR.value:
         raise ApiError(401, "unauthorized", "Nemate dozvolu da napravite novu planinarsku rutu") 
     _ = _is_data_format_valid_or_throw(data, ALLOWED_FIELDS_FOR_SUBMIT, False)
 
 
 
 def validate_update_data_or_throw(user: User, data: dict):
-    if user.role == Role.AUTHOR.value:
+    if user.role != Role.AUTHOR.value:
         raise ApiError(401, "unauthorized", "Nemate dozvolu da izmenite ovu planinarsku rutu") 
     _ = _is_data_format_valid_or_throw(data, ALLOWED_FIELDS_FOR_UPDATE, True)
     if int(data["user_id"]) != user.id:
@@ -186,14 +186,14 @@ def _is_rating_data_format_valid_or_throw(data: dict, allowed_fields: list[str],
 
 
 def validate_rating_creation_data_or_throw(user: User, data: dict):
-    if user.role == Role.HIKER.value:
+    if user.role != Role.HIKER.value:
         raise ApiError(401, "unauthorized", "Nemate dozvolu da napravite novu planinarsku rutu") 
     _ = _is_rating_data_format_valid_or_throw(data, ALLOWED_FIELDS_FOR_RATING_SUBMIT, False)
 
 
 
 def validate_rating_update_data_or_throw(user: User, data: dict):
-    if user.role == Role.HIKER.value:
+    if user.role != Role.HIKER.value:
         raise ApiError(401, "unauthorized", "Nemate dozvolu da izmenite ovu planinarsku rutu") 
     _ = _is_data_format_valid_or_throw(data, ALLOWED_FIELDS_FOR_RATING_UPDATE, True)
     if int(data["user_id"]) != user.id:
