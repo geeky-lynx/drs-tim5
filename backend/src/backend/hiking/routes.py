@@ -19,7 +19,7 @@ def create_hiking():
 
 
 @hiking_bp.get("/get_by_id/<int:hiking_id>")
-@role_required(Role.AUTHOR)
+@role_required(Role.AUTHOR, Role.HIKER)
 def get_hiking_by_id(hiking_id: int):
     hiking = service.get_by_id(hiking_id)
     return {"message": "Uspesno je procitana planinskka ruta", "hikingRoute": hiking}
@@ -27,7 +27,7 @@ def get_hiking_by_id(hiking_id: int):
 
 
 @hiking_bp.get("/get_all")
-@role_required(Role.AUTHOR)
+@role_required(Role.AUTHOR, Role.HIKER)
 def get_all_hiking():
     hikings = service.get_all()
     return {"message": "Uspesno su procitane planinskke rute", "hikingRoutes": hikings}
