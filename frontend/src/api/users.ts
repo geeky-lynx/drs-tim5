@@ -85,3 +85,14 @@ export function fetchAuthorProfile(userId: number, token: string): Promise<{auth
         token,
     })
 }
+
+export interface AdminStats {
+    hikers_count: number
+    authors_count: number
+    total_users: number
+    trail_count: number
+}
+
+export function fetchAdminStats(token: string): Promise<{stats: AdminStats}> {
+    return apiRequest('/admin/stats', { token })
+}

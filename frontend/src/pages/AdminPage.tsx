@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react'
 import {useAuth} from '../auth/context'
-import{fetchUsers, deleteUser, fetchAuthorRequests, reviewAuthorRequest, type AdminUser, type AuthorRequest} from '../api/users'
+import{fetchUsers, deleteUser, fetchAuthorRequests, reviewAuthorRequest, type AdminUser, type AuthorRequest, fetchAdminStats, type AdminStats} from '../api/users'
 import{ApiError} from '../api/client'
 
 export function AdminPage(){
@@ -9,6 +9,7 @@ export function AdminPage(){
     const[requests, setRequests] = useState<AuthorRequest[]>([])
     const[message, setMessage] = useState(``)
     const[busy, setBusy] = useState(false)
+    const[stats, setStats] = useState<AdminStats | null>(null)
 
     const loadData = useCallback(async () =>{
         if(!token) return
@@ -16,9 +17,11 @@ export function AdminPage(){
         try{
             const usersResult = await fetchUsers(token)
             const requestsResult = await fetchAuthorRequests(token)
+            const statsResult = await fetchAdminStats(token)
 
             setUsers(usersResult.users)
             setRequests(requestsResult.requests)
+            setStats(statsResult.stats)
         }
         catch(error){
             if(error instanceof ApiError)
@@ -33,26 +36,8 @@ export function AdminPage(){
     }, [token])
 
     useEffect(() => {
-        if(!token) return
-
-        Promise.all([fetchUsers(token), fetchAuthorRequests(token),])
-        .then(([usersResult, requestsResult]) =>
-        {
-            setUsers(usersResult.users)
-            setRequests(requestsResult.requests)
-        })
-        .catch((error: unknown) =>
-        {
-            if(error instanceof ApiError)
-            {
-                setMessage(error.message)
-            }
-            else 
-            {
-                setMessage('Greška pri učitavanju.')
-            }
-        })
-    }, [token])
+        void loadData()
+    }, [loadData])
 
     useEffect(() => {
         function refreshAdminData() {
@@ -145,6 +130,17 @@ export function AdminPage(){
 
       {message && <p role="status">{message}</p>}
 
+    <h2>Statistika platforme</h2>
+
+        {stats && (
+        <div>
+            <p>Ukupan broj korisnika: {stats.total_users}</p>
+            <p>Broj planinara: {stats.hikers_count}</p>
+            <p>Broj autora: {stats.authors_count}</p>
+            <p>Broj planinarskih staza: {stats.trail_count}</p>
+        </div>
+        )}  
+      
       <h2>Korisnici</h2>
 
       {users.map((item) => (

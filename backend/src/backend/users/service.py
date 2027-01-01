@@ -215,3 +215,25 @@ def get_author_profile(user_id):
         "average_rating": (round(float(average_rating), 2) if average_rating is not None else None),
         "trails": [trail.to_dto() for trail in trails],
     }
+
+def get_admin_stats():
+    hikers_count = db.session.scalar(
+        select(func.count(User.id))
+        .where(User.role == Role.HIKER.value)
+    )
+
+    authors_count = db.session.scalar(
+        select(func.count(User.id))
+        .where(User.role == Role.AUTHOR.value)
+    )
+
+    trail_count = db.session.scalar(
+        select(func.count(HikingRoute.id))
+    )
+
+    return {
+        "hikers_count": hikers_count,
+        "authors_count": authors_count,
+        "total_users": hikers_count + authors_count,
+        "trail_count": trail_count,
+    }
