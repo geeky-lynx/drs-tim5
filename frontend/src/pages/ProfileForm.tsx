@@ -13,7 +13,7 @@ export function ProfileForm({user}: {user: User})
     const[message, setMessage] = useState('')
     const[saving, setSaving] = useState(false)
 
-    function update(event: ChangeEvent<HTMLInputElement>){
+    function update(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>){
         const{name, value} = event.target 
         setData((current) => ({...current, [name]: value}))
     }
@@ -46,6 +46,14 @@ export function ProfileForm({user}: {user: User})
       <Field label="Prezime" name="last_name" value={data.last_name} onChange={update} required />
       <Field label="Email" name="email" type="email" value={data.email} onChange={update} required />
       <Field label="Datum rođenja" name="birth_date" type="date" value={data.birth_date} onChange={update} required />
+      <label className="field">
+        <span>Pol</span>
+        <select name="gender" value={data.gender} onChange={update} required>
+            <option value="muski">Muški</option>
+            <option value="zenski">Ženski</option>
+            <option value="drugo">Drugo</option>
+        </select>
+      </label>
       <Field label="Država" name="country" value={data.country} onChange={update} required />
       <Field label="Ulica" name="street" value={data.street} onChange={update} required />
       <Field label="Broj" name="street_number" value={data.street_number} onChange={update} required />

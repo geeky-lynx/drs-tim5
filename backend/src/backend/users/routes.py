@@ -17,6 +17,9 @@ from backend.errors import ApiError
 
 from backend.extensions import socketio 
 
+from backend.users.service import get_author_profile
+from backend.users.service import get_admin_stats
+
 #blueprint groups all API routes related to users
 users_bp = Blueprint("users", __name__)
 
@@ -91,3 +94,14 @@ def get_avatar(user_id):
         raise ApiError(404, "avatar_not_found", "Korisnik nema sliku!")
 
     return send_file(BytesIO(user.avatar), mimetype = user.avatar_mime)
+
+@users_bp.get("/<int:user_id>/author-profile")
+@login_required
+def author_profile(user_id):
+    return {"author": get_author_profile(user_id)}, 200
+
+@admin_bp.get("/stats")
+@role_required(Role.ADMIN)
+def admin_stats():
+    return {"stats": get_admin_stats()}, 200
+

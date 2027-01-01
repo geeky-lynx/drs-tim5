@@ -42,6 +42,8 @@ def load_config(overrides: dict | None = None) -> dict:
         "SMTP_PORT": int(os.getenv("SMTP_PORT", "587")),
         "SMTP_USER": os.getenv("SMTP_USER"),
         "SMTP_PASSWORD": os.getenv("SMTP_PASSWORD"),
+        "SMTP_FROM": os.getenv("SMTP_FROM") or os.getenv("SMTP_USER"),
+        "SMTP_STARTTLS": _flag("SMTP_STARTTLS", "true"),
     }
     config.update(overrides or {})
 
