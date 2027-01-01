@@ -53,3 +53,13 @@ export function fetchAuthorRequests(token: string): Promise<{requests: AuthorReq
 export function reviewAuthorRequest(id: number, decision: 'approve' | 'reject', token: string, reason?: string): Promise<{id: number; status: string; rejection_reason: string | null}> {
     return apiRequest(`/admin/author-requests/${id}`, {method: 'PATCH', body: {decision, reason}, token, })
 }
+
+export function uploadAvatar(file: File, token: string): Promise<{message: string}>{
+    const formData = new FormData()
+    formData.append('avatar', file)
+    return apiRequest('/users/me/avatar', {method: 'POST', body: formData, token,})
+}
+
+export function fetchAvatar(userId: number, token: string): Promise<Blob>{
+    return apiRequest(`/users/${userId}/avatar`, {token, responseType: 'blob'})
+}

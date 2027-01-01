@@ -26,6 +26,7 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   body?: unknown
   token?: string | null
+  responseType?: 'json' | 'blob'
 }
 
 const UNAVAILABLE_STATUSES = new Set([502, 503, 504])
@@ -42,7 +43,7 @@ export function onUnauthorized(handler: (() => void) | null): void {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (options.body !== undefined && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json'
   if (options.token) headers.Authorization = `Bearer ${options.token}`
 
   let response: Response
@@ -50,7 +51,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     response = await fetch(`/api${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body instanceof FormData 
+            ? options.body
+            : options.body === undefined ? undefined : JSON.stringify(options.body),
+
     })
   } catch {
     throw unavailable(0)
@@ -59,6 +63,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (UNAVAILABLE_STATUSES.has(response.status)) throw unavailable(response.status)
 
   if (response.status === 204) return undefined as T
+  if (response.ok && options.responseType === 'blob'){
+    return (await response.blob()) as T
+  }
 
   const data: unknown = await response.json().catch(() => null)
 
