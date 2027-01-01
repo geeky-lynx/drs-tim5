@@ -8,6 +8,9 @@ from backend.realtime import notify_admins, notify_user
 
 from backend.email_service import send_email_in_process
 
+from sqlalchemy import select, func
+from backend.models import HikingRoute, HikingRating
+
 def update_profile(user, data):
     #checking sent data before writing them into the database
     changes = validate_profile_update(data)
@@ -191,3 +194,24 @@ def get_all_users():
         result.append({"id": user.id, "first_name": user.first_name, "last_name": user.last_name, "email": user.email, "role": user.role,})
 
     return result
+
+def get_author_profile(user_id):
+    author = db.session.get(User, user_id)
+
+    if author is None or author.role != Role.AUTHOR.value:
+        raise ApiError(404, "author_not_found", "Autor ne postoji.")
+
+    trails = db.session.scalars(select(HikingRoute).where(HikingRoute.author_id == user_id)).all()
+
+    average_rating = db.session.scalar(select(func.avg(HikingRating.stars)).join(HikingRoute, HikingRating.hiking_id == HikingRoute.id).where(HikingRoute.author_id == user_id))
+
+    return{
+        "id": author.id,
+        "fist_name": author.first_name,
+        "last_name": author.last_name,
+        "country": author.country,
+        "created_at": author.created_at.isoformat(),
+        "trail_count": len(trails),
+        "average_rating": (round(float(average_rating), 2) if average_rating is not None else None),
+        "trails": [trail.to_dto() for trail in trails],
+    }

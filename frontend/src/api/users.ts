@@ -63,3 +63,25 @@ export function uploadAvatar(file: File, token: string): Promise<{message: strin
 export function fetchAvatar(userId: number, token: string): Promise<Blob>{
     return apiRequest(`/users/${userId}/avatar`, {token, responseType: 'blob'})
 }
+
+export interface AuthorProfile {
+    id: number
+    first_name: string
+    last_name: string
+    country: string
+    created_at: string
+    trail_count: number
+    average_rating: number | null
+    trails: {
+        id: number
+        name?: string
+        mountain?: string
+        kind?: string
+    }[]
+}
+
+export function fetchAuthorProfile(userId: number, token: string): Promise<{author: AuthorProfile}> {
+    return apiRequest(`/users/${userId}/author-profile`, {
+        token,
+    })
+}
